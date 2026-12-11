@@ -1,119 +1,626 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#0b1020">
-<title>مهرجانات شعبية</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{background:radial-gradient(120% 80% at 50% 0%,#241a44 0%,#0b1020 60%);min-height:100vh;color:#eef2fa;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:18px 14px 40px}
-h1{font-size:22px;color:#ffd166;text-align:center;letter-spacing:.3px}
-.sub{text-align:center;font-size:12.5px;color:#9aa8c4;margin-top:6px}
-#q{width:100%;margin-top:16px;padding:13px 16px;border-radius:14px;border:1px solid #2c3552;background:#141a2e;color:#eef2fa;font-size:14px;outline:none;font-family:inherit}
-#q::placeholder{color:#6b7896}
-#chips{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:6px;scrollbar-width:none}
-#chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;padding:8px 15px;border-radius:999px;background:#161d33;border:1px solid #2a3350;color:#b9c6de;font-size:13px;font-weight:600;white-space:nowrap}
-.chip.on{background:linear-gradient(180deg,#ffd166,#f0a500);color:#20160a;border-color:transparent}
-#list{margin-top:16px;display:flex;flex-direction:column;gap:11px}
-.card{background:linear-gradient(180deg,#171f38,#121728);border:1px solid #232c47;border-radius:18px;padding:15px 16px;position:relative;overflow:hidden}
-.card:active{transform:scale(.985)}
-.card:after{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#ffd166,#f0a500)}
-.card .n{font-size:16px;font-weight:800;color:#fff;padding-inline-start:8px}
-.card .m{display:flex;gap:8px;align-items:center;margin-top:8px;padding-inline-start:8px;flex-wrap:wrap}
-.tag{font-size:11.5px;padding:4px 10px;border-radius:999px;background:#1f2a45;color:#8fd6ff;font-weight:700}
-.tag.s{background:#2a2135;color:#ffb0d1}
-.card .a{font-size:13px;line-height:1.75;color:#a9b6d0;margin-top:9px;padding-inline-start:8px}
-.empty{text-align:center;color:#6b7896;font-size:14px;margin-top:34px}
-#sheet{position:fixed;inset:0;background:#070a14e6;display:none;align-items:flex-end;z-index:9}
-#sheet .box{background:linear-gradient(180deg,#1a2340,#101526);border-radius:22px 22px 0 0;padding:22px 20px 34px;width:100%;border-top:2px solid #ffd166}
-#sheet h2{font-size:19px;color:#ffd166}
-#sheet .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-#sheet p{font-size:14px;line-height:1.9;color:#b9c6de;margin-top:14px}
-#close{margin-top:20px;width:100%;padding:14px;border-radius:14px;border:0;background:#232c47;color:#eef2fa;font-size:15px;font-weight:700;font-family:inherit}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استوديو المهرجانات الشعبية</title>
+  <style>
+    :root {
+      --bg-dark: #090b10;
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --border-gold: rgba(245, 197, 66, 0.35);
+      --gold: #f5c542;
+      --gold-light: #ffe599;
+      --gold-dark: #b8860b;
+      --accent-red: #ef4444;
+      --accent-cyan: #06b6d4;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1f1a0d 0%, #090b10 55%, #040508 100%);
+      color: var(--text-main);
+      padding: 18px 14px 130px;
+    }
+
+    .app-container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 22px 16px;
+      background: linear-gradient(135deg, rgba(245, 197, 66, 0.16), rgba(255, 255, 255, 0.03));
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      background: linear-gradient(90deg, var(--gold-light), var(--gold), var(--gold-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .upload-btn {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #111;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+    }
+
+    .upload-btn input {
+      display: none;
+    }
+
+    .dj-pads {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .pad-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      padding: 12px 8px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+      text-align: center;
+    }
+
+    .pad-btn:active {
+      transform: scale(0.94);
+      background: rgba(245, 197, 66, 0.3);
+    }
+
+    .visualizer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 5px;
+      height: 46px;
+      margin-bottom: 18px;
+      padding: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .bar {
+      width: 8px;
+      height: 8px;
+      background: linear-gradient(to top, var(--gold-dark), var(--gold-light));
+      border-radius: 4px;
+      transition: height 0.08s ease;
+    }
+
+    .tracks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .track-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: 0.2s;
+    }
+
+    .track-card.active {
+      border-color: var(--gold);
+      background: rgba(245, 197, 66, 0.1);
+      box-shadow: 0 0 20px rgba(245, 197, 66, 0.18);
+    }
+
+    .track-info h3 {
+      font-size: 1.05rem;
+      color: var(--gold-light);
+      margin-bottom: 4px;
+    }
+
+    .track-info span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .track-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-action {
+      border: none;
+      border-radius: 11px;
+      padding: 9px 15px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-play {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #111;
+    }
+
+    .btn-stop {
+      background: var(--accent-red);
+      color: #fff;
+    }
+
+    .player-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(12, 15, 24, 0.95);
+      border-top: 1px solid var(--border-gold);
+      backdrop-filter: blur(16px);
+      padding: 12px 16px;
+      z-index: 100;
+    }
+
+    .player-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .now-playing {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .now-playing strong {
+      display: block;
+      color: var(--gold-light);
+      font-size: 0.95rem;
+    }
+
+    .now-playing small {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--gold-light);
+    }
+
+    input[type="range"] {
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    @media (max-width: 560px) {
+      .dj-pads {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
 </head>
 <body>
-<h1>مهرجانات شعبية</h1>
-<div class="sub">مهرجانات حقيقية من مصر والعالم</div>
-<input id="q" placeholder="دوّر على مهرجان أو بلد...">
-<div id="chips"></div>
-<div id="list"></div>
-<div id="sheet"><div class="box">
-  <h2 id="sname"></h2>
-  <div class="row" id="srow"></div>
-  <p id="sabout"></p>
-  <button id="close">تمام</button>
-</div></div>
-<script>
-var data=[
- {n:"مولد السيد البدوي",c:"مصر",s:"أكتوبر",a:"أكبر مولد شعبي في مصر، بيقام في طنطا حوالين مسجد البدوي. حلقات ذكر وطبول ومسحلين على الحصان وأكل شعبي، وناس بتيجي من كل المحافظات."},
- {n:"مولد السيدة زينب",c:"مصر",s:"قبل رمضان",a:"مولد كبير في القاهرة حوالين مسجد السيدة زينب، شوارع مليانة حلوى وألعاب وناس بتبيع كل حاجة، وذكر طول الليل."},
- {n:"المولد النبوي",c:"مصر",s:"ربيع الأول",a:"حلاوة المولد وعروسة المولد والحصان، ومواكب في الشوارع، وبيتلموا العيلة على أكل الحلاوة والحمص."},
- {n:"شم النسيم",c:"مصر",s:"الربيع",a:"خروج للنيل والحدايق والفسيخ والرنجة والبيض الملون، من أقدم احتفالات المصريين."},
- {n:"وفاء النيل",c:"مصر",s:"يونيو",a:"احتفال قديم بالنيل، لسه بيرجع شكله الشعبي في القرى بمراكب وأغاني."},
- {n:"مولد أبو الحجاج",c:"مصر",s:"قبل رمضان",a:"مولد في الأقصر جوه معبد الكرنك نفسه، طبول وذكر ومراكب في النيل."},
- {n:"مهرجان التمور",c:"مصر",s:"أكتوبر",a:"مهرجان في واحة سيوة عن التمور والزيتون والحرف السيوية، وبيجمع تجار من كل مكان."},
- {n:"موازين",c:"المغرب",s:"يونيو",a:"مهرجان موسيقى كبير في الرباط، فرق شعبية من أفريقيا والعالم جنب نجوم البوب."},
- {n:"مهرجان جرش",c:"الأردن",s:"يوليو",a:"مهرجان في المدينة الأثرية بجرش، موسيقى وفنون شعبية أردنية وعربية، ومسارح في الهوا المفتوح."},
- {n:"هولي",c:"الهند",s:"مارس",a:"عيد الألوان، الناس بترشق بعض بودرة ملونة ومياه في الشوارع، ومحدش بيزعل."},
- {n:"يوم الموتى",c:"المكسيك",s:"١ و٢ نوفمبر",a:"زيارة المقابر وتزيينها بالورد والجماجم السكرية، احتفال بالأجداد مش حزن."},
- {n:"كرنفال ريو",c:"البرازيل",s:"فبراير",a:"أكبر كرنفال في العالم، مدارس سامبا وعربيات استعراض في الشوارع ليل ونهار."},
- {n:"أوكتوبرفست",c:"ألمانيا",s:"أواخر سبتمبر",a:"مهرجان البيرة في ميونخ، بيبدأ بفتح البرميل ولبس بافاري تقليدي وخيام كبيرة."},
- {n:"سونغكران",c:"تايلاند",s:"١٣-١٥ أبريل",a:"رأس السنة التايلاندية، الناس بترشق بعض مياه في الشوارع وبيغسلوا تماثيل بوذا."},
- {n:"رأس السنة الصينية",c:"الصين",s:"يناير أو فبراير",a:"رقصة التنين والفوانيس الحمراء ولمّ العيلة على أكل ليلة العيد، وألعاب نارية."}
-];
-var listEl=document.getElementById("list"),chipsEl=document.getElementById("chips"),qEl=document.getElementById("q");
-var sheet=document.getElementById("sheet"),sname=document.getElementById("sname"),srow=document.getElementById("srow"),sabout=document.getElementById("sabout");
-var country="الكل";
-var countries=["الكل"];
-data.forEach(function(f){ if(countries.indexOf(f.c)<0) countries.push(f.c); });
+  <div class="app-container">
+    <header>
+      <h1>استوديو المهرجانات الشعبية</h1>
+      <p>إيقاعات مقسوم وطبلة حية + مؤثرات DJ + تشغيل ملفات MP3 من جهازك</p>
+    </header>
 
-function chips(){
-  chipsEl.innerHTML="";
-  countries.forEach(function(c){
-    var b=document.createElement("div");
-    b.className="chip"+(c===country?" on":"");
-    b.textContent=c;
-    b.onclick=function(){ country=c; chips(); render(); };
-    chipsEl.appendChild(b);
-  });
-}
+    <div class="toolbar">
+      <label class="upload-btn">
+        + إضافة مهرجان MP3 من جهازك
+        <input type="file" id="file-upload" accept="audio/*" multiple />
+      </label>
+      <div class="speed-control">
+        <span>سرعة الإيقاع:</span>
+        <input type="range" id="tempo-slider" min="95" max="155" value="128" />
+        <span id="tempo-val">128 BPM</span>
+      </div>
+    </div>
 
-function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+    <div class="dj-pads">
+      <button class="pad-btn" onclick="triggerSfx('siren')">سرينة مهرجانات</button>
+      <button class="pad-btn" onclick="triggerSfx('tabla')">ضربة طبلة دوم</button>
+      <button class="pad-btn" onclick="triggerSfx('tak')">صاجات / تك</button>
+      <button class="pad-btn" onclick="triggerSfx('bass')">بيز ثقيل</button>
+    </div>
 
-function render(){
-  var q=qEl.value.trim();
-  var out=data.filter(function(f){
-    var okC = country==="الكل" || f.c===country;
-    var okQ = !q || f.n.indexOf(q)>-1 || f.c.indexOf(q)>-1 || f.a.indexOf(q)>-1;
-    return okC && okQ;
-  });
-  listEl.innerHTML="";
-  if(!out.length){ listEl.innerHTML='<div class="empty">مفيش نتايج</div>'; return; }
-  out.forEach(function(f){
-    var d=document.createElement("div");
-    d.className="card";
-    d.innerHTML='<div class="n">'+esc(f.n)+'</div>'+
-      '<div class="m"><span class="tag">'+esc(f.c)+'</span><span class="tag s">'+esc(f.s)+'</span></div>'+
-      '<div class="a">'+esc(f.a)+'</div>';
-    d.onclick=function(){
-      sname.textContent=f.n;
-      srow.innerHTML='<span class="tag">'+esc(f.c)+'</span><span class="tag s">'+esc(f.s)+'</span>';
-      sabout.textContent=f.a;
-      sheet.style.display="flex";
-    };
-    listEl.appendChild(d);
-  });
-}
+    <div class="visualizer" id="visualizer"></div>
 
-qEl.oninput=render;
-document.getElementById("close").onclick=function(){ sheet.style.display="none"; };
-sheet.onclick=function(e){ if(e.target===sheet) sheet.style.display="none"; };
+    <div class="tracks-list" id="tracks-list"></div>
+  </div>
 
-chips();
-render();
-</script>
+  <div class="player-bar">
+    <div class="player-inner">
+      <div class="now-playing">
+        <strong id="np-title">اختر مهرجاناً للتشغيل</strong>
+        <small id="np-sub">جاهز للتشغيل الفوري بدون إنترنت</small>
+      </div>
+      <div class="track-controls">
+        <button class="btn-action btn-play" id="main-toggle" onclick="toggleMainPlay()">تشغيل</button>
+        <button class="btn-action btn-stop" onclick="stopAll()">إيقاف</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tracks = [
+      {
+        id: 1,
+        title: "مهرجان شبح المجال - إيقاع مقسوم",
+        artist: "توزيع حي • 128 BPM",
+        type: "synth",
+        bpm: 128,
+        scale: [220, 233.08, 277.18, 293.66, 329.63, 349.23, 415.30, 440],
+        melody: [0, 2, 3, 2, 1, 0, 2, 3, 4, 3, 2, 1, 2, 1, 0, 0]
+      },
+      {
+        id: 2,
+        title: "مهرجان ليلة الفرح والطبلة",
+        artist: "إيقاع صعيدي سريع • 136 BPM",
+        type: "synth",
+        bpm: 136,
+        scale: [246.94, 261.63, 311.13, 329.63, 369.99, 392.00, 466.16, 493.88],
+        melody: [4, 4, 3, 2, 3, 2, 1, 0, 2, 3, 4, 5, 4, 3, 2, 0]
+      },
+      {
+        id: 3,
+        title: "مهرجان زعيم الكوكب - بيز نار",
+        artist: "توزيع شعبي إلكتروني • 132 BPM",
+        type: "synth",
+        bpm: 132,
+        scale: [196.00, 207.65, 246.94, 261.63, 293.66, 311.13, 369.99, 392.00],
+        melody: [0, 0, 3, 3, 2, 1, 2, 0, 4, 3, 2, 1, 2, 1, 0, 0]
+      },
+      {
+        id: 4,
+        title: "مهرجان ملوك الساحة",
+        artist: "إيقاع شعبي كلاسيك • 122 BPM",
+        type: "synth",
+        bpm: 122,
+        scale: [220, 246.94, 261.63, 293.66, 329.63, 349.23, 415.30, 440],
+        melody: [7, 6, 5, 4, 5, 4, 3, 2, 3, 4, 2, 1, 2, 1, 0, 0]
+      }
+    ];
+
+    let audioCtx = null;
+    let currentTrackId = null;
+    let isPlaying = false;
+    let stepTimer = null;
+    let currentStep = 0;
+    let currentBpm = 128;
+    let htmlAudio = new Audio();
+
+    const visualizerEl = document.getElementById("visualizer");
+    const bars = [];
+    for (let i = 0; i < 24; i++) {
+      const b = document.createElement("div");
+      b.className = "bar";
+      visualizerEl.appendChild(b);
+      bars.push(b);
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function animateBars(intensity = 1) {
+      bars.forEach((bar) => {
+        const h = isPlaying ? Math.floor(8 + Math.random() * 30 * intensity) : 8;
+        bar.style.height = h + "px";
+      });
+    }
+
+    function playDrum(type, time) {
+      ensureAudioContext();
+      if (type === "dum") {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(145, time);
+        osc.frequency.exponentialRampToValueAtTime(42, time + 0.18);
+
+        gain.gain.setValueAtTime(0.75, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(time);
+        osc.stop(time + 0.23);
+      } else if (type === "tak") {
+        const bufferSize = audioCtx.sampleRate * 0.08;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "highpass";
+        filter.frequency.setValueAtTime(1800, time);
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.45, time);
+        gain.gain.exponentialRampToValueAtTime(0.01, time + 0.08);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start(time);
+      }
+    }
+
+    function playOrientalLead(freq, time, dur) {
+      ensureAudioContext();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, time);
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1900, time);
+
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.linearRampToValueAtTime(0.16, time + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + dur + 0.02);
+    }
+
+    function triggerSfx(kind) {
+      ensureAudioContext();
+      const now = audioCtx.currentTime;
+      if (kind === "siren") {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.linearRampToValueAtTime(1180, now + 0.25);
+        osc.frequency.linearRampToValueAtTime(540, now + 0.55);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.62);
+      } else if (kind === "tabla") {
+        playDrum("dum", now);
+      } else if (kind === "tak") {
+        playDrum("tak", now);
+      } else if (kind === "bass") {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(95, now);
+        osc.frequency.exponentialRampToValueAtTime(34, now + 0.45);
+        gain.gain.setValueAtTime(0.85, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.5);
+      }
+    }
+
+    function startSynthLoop(track) {
+      ensureAudioContext();
+      clearInterval(stepTimer);
+      currentStep = 0;
+
+      const maqsoomPattern = [
+        "dum", "tak", "", "tak",
+        "dum", "", "tak", "",
+        "dum", "tak", "", "tak",
+        "dum", "dum", "tak", ""
+      ];
+
+      const tick = () => {
+        if (!isPlaying) return;
+        const now = audioCtx.currentTime;
+        const stepDuration = 60 / currentBpm / 2;
+
+        const drumHit = maqsoomPattern[currentStep % 16];
+        if (drumHit) {
+          playDrum(drumHit, now);
+          animateBars(drumHit === "dum" ? 1.2 : 0.8);
+        } else {
+          animateBars(0.5);
+        }
+
+        const noteIdx = track.melody[currentStep % track.melody.length];
+        const freq = track.scale[noteIdx];
+        if (freq) {
+          playOrientalLead(freq, now, stepDuration * 0.9);
+        }
+
+        currentStep++;
+      };
+
+      tick();
+      stepTimer = setInterval(tick, (60 / currentBpm / 2) * 1000);
+    }
+
+    function stopAll() {
+      isPlaying = false;
+      clearInterval(stepTimer);
+      stepTimer = null;
+      htmlAudio.pause();
+      htmlAudio.currentTime = 0;
+      animateBars(0);
+      document.getElementById("main-toggle").textContent = "تشغيل";
+      renderTracks();
+    }
+
+    function playTrack(id) {
+      const track = tracks.find((t) => t.id === id);
+      if (!track) return;
+
+      if (currentTrackId === id && isPlaying) {
+        stopAll();
+        return;
+      }
+
+      stopAll();
+      currentTrackId = id;
+      isPlaying = true;
+
+      document.getElementById("np-title").textContent = track.title;
+      document.getElementById("np-sub").textContent = track.artist;
+      document.getElementById("main-toggle").textContent = "إيقاف مؤقت";
+
+      if (track.type === "file") {
+        htmlAudio.src = track.url;
+        htmlAudio.playbackRate = currentBpm / 128;
+        htmlAudio.play().catch(() => {});
+        stepTimer = setInterval(() => animateBars(1), 120);
+      } else {
+        currentBpm = track.bpm;
+        document.getElementById("tempo-slider").value = currentBpm;
+        document.getElementById("tempo-val").textContent = currentBpm + " BPM";
+        startSynthLoop(track);
+      }
+
+      renderTracks();
+    }
+
+    function toggleMainPlay() {
+      if (!currentTrackId && tracks.length > 0) {
+        playTrack(tracks[0].id);
+        return;
+      }
+      if (isPlaying) {
+        stopAll();
+      } else if (currentTrackId) {
+        playTrack(currentTrackId);
+      }
+    }
+
+    document.getElementById("tempo-slider").addEventListener("input", (e) => {
+      currentBpm = Number(e.target.value);
+      document.getElementById("tempo-val").textContent = currentBpm + " BPM";
+
+      const track = tracks.find((t) => t.id === currentTrackId);
+      if (isPlaying && track) {
+        if (track.type === "synth") {
+          startSynthLoop(track);
+        } else {
+          htmlAudio.playbackRate = currentBpm / 128;
+        }
+      }
+    });
+
+    document.getElementById("file-upload").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      files.forEach((file, idx) => {
+        const url = URL.createObjectURL(file);
+        tracks.unshift({
+          id: Date.now() + idx,
+          title: file.name.replace(/\.[^/.]+$/, ""),
+          artist: "ملف محلي من جهازك",
+          type: "file",
+          url
+        });
+      });
+      renderTracks();
+      if (files.length > 0) {
+        playTrack(tracks[0].id);
+      }
+    });
+
+    htmlAudio.addEventListener("ended", () => {
+      stopAll();
+    });
+
+    function renderTracks() {
+      const list = document.getElementById("tracks-list");
+      list.innerHTML = "";
+
+      tracks.forEach((track) => {
+        const active = track.id === currentTrackId && isPlaying;
+        const card = document.createElement("div");
+        card.className = `track-card ${active ? "active" : ""}`;
+        card.innerHTML = `
+          <div class="track-info">
+            <h3>${track.title}</h3>
+            <span>${track.artist}</span>
+          </div>
+          <div class="track-controls">
+            <button class="btn-action ${active ? "btn-stop" : "btn-play"}" onclick="playTrack(${track.id})">
+              ${active ? "إيقاف" : "تشغيل"}
+            </button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    renderTracks();
+  </script>
 </body>
 </html>
