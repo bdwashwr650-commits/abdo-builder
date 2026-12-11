@@ -1,32 +1,336 @@
-ده كود تطبيق «مفكرتي» كامل — حطه في تاب index.html ودوس «شغّل»، وبعدها جرّب زرار APK.
-
-<!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مفكرتي</title>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1020">
+<title>دراجة</title>
 <style>
-*{box-sizing:border-box}
-body{background:#0A1030;color:#fff;font-family:sans-serif;margin:0;padding:18px}
-h1{font-size:22px;margin:0 0 14px}
-.row{display:flex;gap:8px}
-input{flex:1;padding:14px;border-radius:12px;border:1px solid #26315e;background:#121a3d;color:#fff;font-size:16px}
-button{padding:14px 18px;border:0;border-radius:12px;background:#f5c451;color:#0A1030;font-size:16px;font-weight:700}
-ul{list-style:none;padding:0;margin:18px 0 0}
-li{background:#121a3d;border:1px solid #26315e;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
-li.done span{opacity:.45;text-decoration:line-through}
-span{flex:1}
-.x{background:#3a1d2b;color:#ff8a8a;padding:8px 12px;border-radius:10px;font-size:14px}
-</style></head>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0b1020;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;user-select:none}
+canvas{display:block;position:fixed;inset:0}
+#hud{position:fixed;top:14px;right:16px;color:#fff;font-weight:700;font-size:15px;text-shadow:0 2px 10px #000b;line-height:1.7;text-align:right}
+#hud b{color:#ffd166;font-size:19px}
+#over{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#070a14d9;color:#fff;text-align:center;padding:26px}
+#over h1{font-size:28px;color:#ffd166}
+#over p{font-size:16px;opacity:.92;line-height:1.8}
+button{border:0;border-radius:16px;padding:15px 34px;font-size:18px;font-weight:800;background:linear-gradient(180deg,#ffd166,#f0a500);color:#20160a;box-shadow:0 10px 26px #f0a5004d}
+</style>
+</head>
 <body>
-<h1>مفكرتي</h1>
-<div class="row"><input id="i" placeholder="اكتب حاجة..."><button id="add">زود</button></div>
-<ul id="l"></ul>
+<canvas id="c"></canvas>
+<div id="hud">النقط: <b id="sc">0</b><br>أعلى: <b id="bs">0</b></div>
+<div id="over">
+  <h1>خلصت!</h1>
+  <p id="msg"></p>
+  <button id="again">تاني</button>
+</div>
 <script>
-let items=JSON.parse(localStorage.getItem('notes')||'[]');
-const draw=()=>{l.innerHTML=items.map((t,k)=>'<li class="'+(t.d?'done':'')+'"><span onclick="tg('+k+')">'+t.t+'</span><b class="x" onclick="del('+k+')">حذف</b></li>').join('');localStorage.setItem('notes',JSON.stringify(items))};
-window.tg=k=>{items[k].d=!items[k].d;draw()};
-window.del=k=>{items.splice(k,1);draw()};
-add.onclick=()=>{const v=i.value.trim();if(!v)return;items.push({t:v,d:false});i.value='';draw()};
-i.onkeydown=e=>{if(e.key==='Enter')add.onclick()};
-draw();
-</script></body></html>
+(function(){
+"use strict";
+var cvs=document.getElementById("c"), ctx=cvs.getContext("2d");
+var scEl=document.getElementById("sc"), bsEl=document.getElementById("bs");
+var overEl=document.getElementById("over"), msgEl=document.getElementById("msg");
+var againBtn=document.getElementById("again");
+
+var W=0,H=0,U=1,DPR=1,groundY=0;
+var bike,obs,coins,parts,speed,dist,score,got,running,airJumps,gapNext;
+var best=parseInt(localStorage.getItem("bikeBest")||"0",10)||0;
+bsEl.textContent=best;
+
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=window.innerWidth; H=window.innerHeight;
+  cvs.width=Math.round(W*DPR); cvs.height=Math.round(H*DPR);
+  cvs.style.width=W+"px"; cvs.style.height=H+"px";
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  U=Math.max(0.7,Math.min(1.6,H/640));
+  groundY=Math.round(H*0.78);
+  if(bike) bike.x=Math.round(W*0.24);
+}
+
+function reset(){
+  bike={x:Math.round(W*0.24),y:groundY,vy:0,on:true,rot:0,wheel:0};
+  obs=[]; coins=[]; parts=[];
+  speed=250*U; dist=0; score=0; got=0; airJumps=1; gapNext=340*U; running=true;
+  overEl.style.display="none"; scEl.textContent="0";
+}
+
+function puff(n){
+  for(var i=0;i<n;i++){
+    parts.push({x:bike.x-10*U,y:bike.y-2*U,
+      vx:(-40-Math.random()*90)*U, vy:(-30-Math.random()*70)*U,
+      life:0.4+Math.random()*0.3, r:(2+Math.random()*3)*U});
+  }
+}
+
+function addObstacle(){
+  var last=obs.length?obs[obs.length-1].x:W+gapNext;
+  var x=Math.max(W+60*U,last+gapNext);
+  var r=Math.random(), w,h,type;
+  if(r<0.4){ w=30*U; h=26*U; type=0; }
+  else if(r<0.72){ w=24*U; h=40*U; type=1; }
+  else { w=42*U; h=34*U; type=2; }
+  obs.push({x:x,w:w,h:h,type:type});
+  gapNext=(300+Math.random()*280)*U;
+  if(Math.random()<0.45){
+    var bx=x+(90+Math.random()*80)*U;
+    for(var i=0;i<3;i++){
+      coins.push({x:bx+i*34*U,y:groundY-(62+Math.sin(i/2*Math.PI)*44)*U,r:9*U});
+    }
+  }
+}
+
+function die(){
+  running=false;
+  if(score>best){ best=score; localStorage.setItem("bikeBest",String(best)); bsEl.textContent=best; }
+  msgEl.textContent="وصلت "+score+" نقطة"+(score>=best?" — أعلى رقم ليك!":"");
+  overEl.style.display="flex";
+}
+
+function jump(){
+  if(!running) return;
+  if(bike.on){ bike.vy=-840*U; bike.on=false; puff(5); }
+  else if(airJumps>0){ airJumps--; bike.vy=-700*U; puff(5); }
+}
+
+function update(dt){
+  var g=2300*U;
+  speed=Math.min(speed+7*U*dt,760*U);
+  dist+=speed*dt;
+  bike.wheel+=speed*dt/(11*U);
+
+  bike.vy+=g*dt;
+  bike.y+=bike.vy*dt;
+  if(bike.y>=groundY){
+    if(!bike.on) puff(6);
+    bike.y=groundY; bike.vy=0; bike.on=true; airJumps=1;
+  } else bike.on=false;
+
+  var tr=bike.on?0:Math.max(-0.32,Math.min(0.42,bike.vy/(1500*U)));
+  bike.rot+=(tr-bike.rot)*Math.min(1,dt*12);
+
+  if(bike.on && Math.random()<dt*18) puff(1);
+
+  var i,o;
+  for(i=obs.length-1;i>=0;i--){ o=obs[i]; o.x-=speed*dt; if(o.x+o.w<-90*U) obs.splice(i,1); }
+  if(!obs.length || obs[obs.length-1].x<W-gapNext) addObstacle();
+
+  for(i=coins.length-1;i>=0;i--){ coins[i].x-=speed*dt; if(coins[i].x<-50*U) coins.splice(i,1); }
+
+  for(i=parts.length-1;i>=0;i--){
+    var p=parts[i];
+    p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=600*U*dt; p.life-=dt;
+    if(p.life<=0) parts.splice(i,1);
+  }
+
+  var bx=bike.x-19*U, by=bike.y-44*U, bw=38*U, bh=44*U;
+  for(i=0;i<obs.length;i++){
+    o=obs[i];
+    var ox=o.x, oy=groundY-o.h;
+    if(bx<ox+o.w-4*U && bx+bw>ox+4*U && by<oy+o.h && by+bh>oy+2*U){ die(); return; }
+  }
+
+  for(i=coins.length-1;i>=0;i--){
+    var c=coins[i];
+    var dx=c.x-bike.x, dy=c.y-(bike.y-26*U);
+    var rr=c.r+16*U;
+    if(dx*dx+dy*dy<rr*rr){ coins.splice(i,1); got++; puff(4); }
+  }
+
+  score=Math.floor(dist/(13*U))+got*5;
+  scEl.textContent=score;
+}
+
+function hills(color,amp,freq,off,baseY){
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.moveTo(0,H);
+  for(var x=0;x<=W+8;x+=8){
+    var y=baseY-Math.sin((x+off)*freq)*amp-Math.sin((x+off)*freq*0.43)*amp*0.6;
+    ctx.lineTo(x,y);
+  }
+  ctx.lineTo(W,H);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawBike(){
+  var s=U, wr=11*s;
+  ctx.save();
+  ctx.translate(bike.x,bike.y);
+  // shadow
+  ctx.save();
+  ctx.globalAlpha=0.35;
+  ctx.fillStyle="#000";
+  ctx.beginPath(); ctx.ellipse(0,0,26*s,5*s,0,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+  ctx.rotate(bike.rot);
+
+  var k,dx,a;
+  for(k=0;k<2;k++){
+    dx=k?15*s:-15*s;
+    ctx.strokeStyle="#dfe7f5"; ctx.lineWidth=3*s;
+    ctx.beginPath(); ctx.arc(dx,-wr,wr,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle="#7f8ea8"; ctx.lineWidth=1.2*s;
+    for(a=0;a<4;a++){
+      var ang=bike.wheel*(k?-1:1)+a*Math.PI/4;
+      ctx.beginPath();
+      ctx.moveTo(dx+Math.cos(ang)*wr*0.85,-wr+Math.sin(ang)*wr*0.85);
+      ctx.lineTo(dx-Math.cos(ang)*wr*0.85,-wr-Math.sin(ang)*wr*0.85);
+      ctx.stroke();
+    }
+  }
+
+  ctx.strokeStyle="#ffd166"; ctx.lineWidth=3.4*s; ctx.lineCap="round"; ctx.lineJoin="round";
+  ctx.beginPath();
+  ctx.moveTo(-15*s,-wr);
+  ctx.lineTo(-2*s,-30*s);
+  ctx.lineTo(15*s,-wr);
+  ctx.moveTo(-2*s,-30*s);
+  ctx.lineTo(11*s,-29*s);
+  ctx.moveTo(15*s,-wr);
+  ctx.lineTo(12*s,-33*s);
+  ctx.stroke();
+
+  ctx.strokeStyle="#3a4560"; ctx.lineWidth=3*s;
+  ctx.beginPath(); ctx.moveTo(9*s,-33*s); ctx.lineTo(16*s,-35*s); ctx.stroke();
+  ctx.fillStyle="#20263a";
+  ctx.beginPath(); ctx.ellipse(-4*s,-31*s,6*s,2.4*s,0,0,Math.PI*2); ctx.fill();
+
+  ctx.fillStyle="#5ad1ff";
+  ctx.beginPath(); ctx.arc(-1*s,-40*s,6*s,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle="#5ad1ff"; ctx.lineWidth=4*s;
+  ctx.beginPath();
+  ctx.moveTo(-2*s,-34*s); ctx.lineTo(3*s,-27*s); ctx.lineTo(11*s,-28*s);
+  ctx.moveTo(-1*s,-33*s); ctx.lineTo(8*s,-36*s);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function draw(){
+  var sky=ctx.createLinearGradient(0,0,0,groundY);
+  sky.addColorStop(0,"#141a35");
+  sky.addColorStop(0.55,"#3b2a5e");
+  sky.addColorStop(1,"#c9603f");
+  ctx.fillStyle=sky;
+  ctx.fillRect(0,0,W,groundY+1);
+
+  var sx=W*0.72, sy=groundY-H*0.16, sr=H*0.18;
+  var sg=ctx.createRadialGradient(sx,sy,0,sx,sy,sr);
+  sg.addColorStop(0,"rgba(255,209,102,0.85)");
+  sg.addColorStop(1,"rgba(255,209,102,0)");
+  ctx.fillStyle=sg;
+  ctx.beginPath(); ctx.arc(sx,sy,sr,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#ffe9b8";
+  ctx.beginPath(); ctx.arc(sx,sy,H*0.055,0,Math.PI*2); ctx.fill();
+
+  hills("#2a2350",H*0.05,0.004,dist*0.12,groundY-H*0.02);
+  hills("#1b1738",H*0.045,0.007,dist*0.35,groundY+3);
+
+  ctx.fillStyle="#0d1020";
+  ctx.fillRect(0,groundY,W,H-groundY);
+  ctx.fillStyle="rgba(255,209,102,0.45)";
+  ctx.fillRect(0,groundY,W,2);
+
+  var dash=70*U, gapD=46*U, off=dist%(dash+gapD);
+  ctx.fillStyle="#2b3350";
+  for(var x=-off;x<W;x+=dash+gapD){
+    ctx.fillRect(x,groundY+(H-groundY)*0.5,dash,5*U);
+  }
+
+  var i,o;
+  for(i=0;i<obs.length;i++){
+    o=obs[i];
+    var oy=groundY-o.h;
+    if(o.type===0){
+      ctx.fillStyle="#6b7794";
+      ctx.beginPath();
+      ctx.moveTo(o.x,groundY);
+      ctx.lineTo(o.x+o.w*0.25,oy);
+      ctx.lineTo(o.x+o.w*0.75,oy+o.h*0.15);
+      ctx.lineTo(o.x+o.w,groundY);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#8d99b6";
+      ctx.beginPath(); ctx.arc(o.x+o.w*0.45,oy+o.h*0.35,o.w*0.12,0,Math.PI*2); ctx.fill();
+    } else if(o.type===1){
+      ctx.fillStyle="#ff8a3d";
+      ctx.beginPath();
+      ctx.moveTo(o.x+o.w/2,oy);
+      ctx.lineTo(o.x+o.w,groundY);
+      ctx.lineTo(o.x,groundY);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#fff3e0";
+      ctx.fillRect(o.x+o.w*0.2,oy+o.h*0.45,o.w*0.6,o.h*0.16);
+    } else {
+      ctx.fillStyle="#8a5a2b";
+      ctx.fillRect(o.x,oy,o.w,o.h);
+      ctx.strokeStyle="#5f3d1c"; ctx.lineWidth=2.5*U;
+      ctx.strokeRect(o.x,oy,o.w,o.h);
+      ctx.beginPath();
+      ctx.moveTo(o.x,oy); ctx.lineTo(o.x+o.w,groundY);
+      ctx.moveTo(o.x+o.w,oy); ctx.lineTo(o.x,groundY);
+      ctx.stroke();
+    }
+  }
+
+  for(i=0;i<coins.length;i++){
+    var c=coins[i];
+    ctx.fillStyle="#ffd166";
+    ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="#fff6d8";
+    ctx.beginPath(); ctx.arc(c.x-c.r*0.25,c.y-c.r*0.25,c.r*0.42,0,Math.PI*2); ctx.fill();
+  }
+
+  for(i=0;i<parts.length;i++){
+    var p=parts[i];
+    ctx.globalAlpha=Math.max(0,p.life*1.6);
+    ctx.fillStyle="#b9c6de";
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+
+  drawBike();
+
+  if(dist<900*U && running){
+    ctx.fillStyle="rgba(255,255,255,0.75)";
+    ctx.font="700 "+Math.round(15*U)+"px system-ui,sans-serif";
+    ctx.textAlign="center";
+    ctx.fillText("دوس على الشاشة للقفز",W/2,H-H*0.08);
+    ctx.textAlign="left";
+  }
+}
+
+var last=0;
+function loop(t){
+  if(!last) last=t;
+  var dt=(t-last)/1000; last=t;
+  if(dt>0.05) dt=0.05;
+  if(running) update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function onTap(e){
+  if(e && e.cancelable) e.preventDefault();
+  jump();
+}
+window.addEventListener("pointerdown",onTap,{passive:false});
+window.addEventListener("keydown",function(e){
+  if(e.code==="Space"||e.code==="ArrowUp"||e.key===" "){ e.preventDefault(); jump(); }
+});
+againBtn.addEventListener("pointerdown",function(e){
+  e.stopPropagation();
+  if(e.cancelable) e.preventDefault();
+  reset();
+});
+window.addEventListener("resize",resize);
+window.addEventListener("orientationchange",function(){ setTimeout(resize,120); });
+
+resize();
+reset();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
