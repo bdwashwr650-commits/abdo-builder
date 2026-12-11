@@ -1,0 +1,32 @@
+ده كود تطبيق «مفكرتي» كامل — حطه في تاب index.html ودوس «شغّل»، وبعدها جرّب زرار APK.
+
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مفكرتي</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0A1030;color:#fff;font-family:sans-serif;margin:0;padding:18px}
+h1{font-size:22px;margin:0 0 14px}
+.row{display:flex;gap:8px}
+input{flex:1;padding:14px;border-radius:12px;border:1px solid #26315e;background:#121a3d;color:#fff;font-size:16px}
+button{padding:14px 18px;border:0;border-radius:12px;background:#f5c451;color:#0A1030;font-size:16px;font-weight:700}
+ul{list-style:none;padding:0;margin:18px 0 0}
+li{background:#121a3d;border:1px solid #26315e;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+li.done span{opacity:.45;text-decoration:line-through}
+span{flex:1}
+.x{background:#3a1d2b;color:#ff8a8a;padding:8px 12px;border-radius:10px;font-size:14px}
+</style></head>
+<body>
+<h1>مفكرتي</h1>
+<div class="row"><input id="i" placeholder="اكتب حاجة..."><button id="add">زود</button></div>
+<ul id="l"></ul>
+<script>
+let items=JSON.parse(localStorage.getItem('notes')||'[]');
+const draw=()=>{l.innerHTML=items.map((t,k)=>'<li class="'+(t.d?'done':'')+'"><span onclick="tg('+k+')">'+t.t+'</span><b class="x" onclick="del('+k+')">حذف</b></li>').join('');localStorage.setItem('notes',JSON.stringify(items))};
+window.tg=k=>{items[k].d=!items[k].d;draw()};
+window.del=k=>{items.splice(k,1);draw()};
+add.onclick=()=>{const v=i.value.trim();if(!v)return;items.push({t:v,d:false});i.value='';draw()};
+i.onkeydown=e=>{if(e.key==='Enter')add.onclick()};
+draw();
+</script></body></html>
